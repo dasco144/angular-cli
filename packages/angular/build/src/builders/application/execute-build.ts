@@ -303,9 +303,28 @@ export async function executeBuild(
 
   // Write metafile if stats option is enabled
   if (options.stats) {
+    // Augment the metafile with the estimated (Brotli) transfer size already
+    // calculated above for the console build-stats table, so consumers of
+    // `stats.json` don't have to recompute it. Not present on entries that
+    // were not compressed above, e.g. when neither script nor style
+    // optimization is enabled.
+    const statsMetafile = estimatedTransferSizes
+      ? {
+          ...metafile,
+          outputs: Object.fromEntries(
+            Object.entries(metafile.outputs).map(([file, output]) => [
+              file,
+              estimatedTransferSizes.has(file)
+                ? { ...output, estimatedTransferSize: estimatedTransferSizes.get(file) }
+                : output,
+            ]),
+          ),
+        }
+      : metafile;
+
     executionResult.addOutputFile(
       'stats.json',
-      JSON.stringify(metafile, null, 2),
+      JSON.stringify(statsMetafile, null, 2),
       BuildOutputFileType.Root,
     );
   }

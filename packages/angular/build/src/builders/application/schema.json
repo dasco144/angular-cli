@@ -535,7 +535,7 @@
     },
     "statsJson": {
       "type": "boolean",
-      "description": "Generates a 'stats.json' file which can be analyzed with https://esbuild.github.io/analyze/.",
+      "description": "Generates a 'stats.json' file which can be analyzed with https://esbuild.github.io/analyze/. Output entries also include an 'estimatedTransferSize' field with the Brotli-compressed size estimate, when script or style optimization is enabled.",
       "default": false
     },
     "budgets": {
